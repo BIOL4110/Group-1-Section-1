@@ -10,3 +10,4 @@
 
 ## Signatures: 
 #Samantha Schmidt
+#Connor Lackie
