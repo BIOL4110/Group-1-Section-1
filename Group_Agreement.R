@@ -11,3 +11,6 @@
 ## Signatures: 
 #Samantha Schmidt
 #Connor Lackie
+#Olivia Mills
+#Leah Campbell
+#Nicole Da Costa
