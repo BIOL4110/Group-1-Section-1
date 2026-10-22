@@ -1,124 +1,131 @@
 library(dbplyr)
 library(ggplot2)
 library(tidyverse)
-Benthic<-read.csv("Data/Raw/OBBN_Benthic.csv", fileEncoding = "Latin1")
-Sampling<-read.csv("Data/Raw/OBBN_Sampling_Event.csv", fileEncoding="Latin1")
-#simplifying invert data
-Benthic2 <- data.frame(select(Benthic, c("SITE_CODE","SITE_VISIT_ID", "BACKTRACK", "TAXONOMY_COUNT", "FAMILY")))
-#simplifying water quality data
-Sample2 <- data.frame(select(Sampling, c("SITE_CODE", "SITE_VISIT_ID","SAMPLING_EVENT_DATE", "DISSOLVED_OXYGEN", "PH")))
-#combined simplified data
-combine <- merge(Sample2, Benthic2, by= "SITE_VISIT_ID")
+
+##organizzing and pulling out specific data
+Benthic = read.csv("Data/Raw/OBBN_Benthic.csv", fileEncoding = "Latin1")
+Benthic = data.frame(select(Benthic, c("SITE_CODE","SITE_VISIT_ID", "BACKTRACK", "TAXONOMY_COUNT", "FAMILY")))
+
+sites = read.csv("Data/Raw/OBBN_Sites_with_Sampling_Events.csv", fileEncoding = "Latin1")
+sites = data.frame(select(sites, c("SITE_CODE", "WATERBODY_NAME", "SITE_LATITUDE", "SITE_LONGITUDE")))
+
+sampling = read.csv("Data/Raw/OBBN_Sampling_Event.csv", fileEncoding="Latin1")
+sampling = data.frame(select(sampling, c("SITE_CODE", "SITE_VISIT_ID", "SAMPLING_EVENT_DATE", "GEAR_TYPE", "COLLECTION_METHOD", "WATER_TEMP", "DISSOLVED_OXYGEN", "PH")))
+
+combine <- merge(sampling, Benthic, by= "SITE_VISIT_ID")
+## havent figured out how to add site names and locations to this, no unique identifier
+
 
 #data frame with ph, dissolved oxygen and family counts
-n_fam_oxy <- combine |> 
+PH_O_FAM <- combine |> 
   group_by(SITE_VISIT_ID) |> 
-  summarise(n_families = n_distinct(FAMILY), Dissolved_Oxygen = first(DISSOLVED_OXYGEN), pH =first(PH))
+  summarise(n_families = n_distinct(FAMILY), Dissolved_Oxygen = first(DISSOLVED_OXYGEN), pH =first(PH), SITE_CODE = first(SITE_CODE.x), SAMPLING_EVENT_DATE = first(SAMPLING_EVENT_DATE))
 
 
-## re-obtain data for specific regions, and get mean no ERCA, FWENVIRO, LPRCAM because no DO/pH in those sites
-M_CRCA = n_fam_oxy |> 
+
+## re-obtain data for specific regions, and get mean no ERCA, FWENVIRO, LPRCAM because no DO/pH in those sites. These are filtered by organization, not specific sites within. need to do that
+M_CRCA =PH_O_FAM |> 
   filter(grepl("CRCA", SITE_VISIT_ID)) |> 
   filter(!grepl("SCRCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_CRCA$Site = "CRCA"
 
-M_CVCA = n_fam_oxy |> 
+M_CVCA =PH_O_FAM |> 
   filter(grepl("CVCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_CVCA$Site = "CVA"
 
-M_CH = n_fam_oxy |> 
+M_CH =PH_O_FAM |> 
   filter(grepl("ConservationHalton", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_CH$Site = "CH"
 
-M_DB = n_fam_oxy |> 
+M_DB =PH_O_FAM |> 
   filter(grepl("DeaconsBioconsulting", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_DB$Site = "DB"
 
-M_ESp = n_fam_oxy |> 
+M_ESp =PH_O_FAM |> 
   filter(grepl("EcoSpark", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_ESp$Site = "ESp"
 
-M_ESu = n_fam_oxy |> 
+M_ESu =PH_O_FAM |> 
   filter(grepl("EcoSuperior", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_ESu$Site = "ESu"
 
-M_KC = n_fam_oxy |> 
+M_KC =PH_O_FAM |> 
   filter(grepl("KC", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_KC$Site = "KC"
 
-M_LSRCA = n_fam_oxy |> 
+M_LSRCA =PH_O_FAM |> 
   filter(grepl("LSRCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_LSRCA$Site = "LSRCA"
 
-M_MECP = n_fam_oxy |> 
+M_MECP =PH_O_FAM |> 
   filter(grepl("MECP", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_MECP$Site = "MECP"
 
-M_MVCA = n_fam_oxy |> 
+M_MVCA =PH_O_FAM |> 
   filter(grepl("MVCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_MVCA$Site = "MVCA"
 
-M_NBMCA = n_fam_oxy |> 
+M_NBMCA =PH_O_FAM |> 
   filter(grepl("NBMCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_NBMCA$Site = "NBMCA"
 
-M_NPCA = n_fam_oxy |> 
+M_NPCA =PH_O_FAM |> 
   filter(grepl("NPCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_NPCA$Site = "NPCA"
 
-M_NVCA = n_fam_oxy |> 
+M_NVCA =PH_O_FAM |> 
   filter(grepl("NVCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_NVCA$Site = "NVCA"
 
-M_ORCA = n_fam_oxy |> 
+M_ORCA =PH_O_FAM |> 
   filter(grepl("ORCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_ORCA$Site = "ORCA"
 
-M_RVCA = n_fam_oxy |> 
+M_RVCA =PH_O_FAM |> 
   filter(grepl("RVCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_RVCA$Site = "RVCA"
 
-M_SCRCA = n_fam_oxy |> 
+M_SCRCA =PH_O_FAM |> 
   filter(grepl("SCRCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_SCRCA$Site = "SCRCA"
 
-M_SVCA = n_fam_oxy |> 
+M_SVCA =PH_O_FAM |> 
   filter(grepl("SVCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_SVCA$Site = "SVCA"
 
-M_TINP = n_fam_oxy |> 
+M_TINP =PH_O_FAM |> 
   filter(grepl("TINP", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_TINP$Site = "TINP"
 
-M_TRCA = n_fam_oxy |> 
+M_TRCA =PH_O_FAM |> 
   filter(grepl("TRCA", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_TRCA$Site = "TRCA"
 
-M_RR = M_TRCA = n_fam_oxy |> 
+M_RR = M_TRCA =PH_O_FAM |> 
   filter(grepl("rare_rare", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_RR$Site = "rr"
 
-M_GR = n_fam_oxy |> 
+M_GR =PH_O_FAM |> 
   filter(grepl("GrandRiver", SITE_VISIT_ID)) |> 
   summarise(m_fam = mean(n_families, na.rm = TRUE), m_pH = mean(pH, na.rm = TRUE), m_DO = mean(Dissolved_Oxygen, na.rm = TRUE))
 M_GR$Site = "GR"
