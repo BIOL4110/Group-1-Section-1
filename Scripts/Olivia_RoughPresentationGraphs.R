@@ -24,10 +24,14 @@ PH_O_FAM <- combine |>
 
 ##join data with site names
 unique(PH_O_FAM$SITE_CODE)
-
 sitebodies <- select(sites, 1:2)
-
 Sites2 <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
+
+site_rm_L <- Sites2 |> 
+  filter(!grepl("lake", WATERBODY_NAME)) |> 
+  filter(!grepl("Lake", WATERBODY_NAME)) 
+
+unique(site_rm_L$WATERBODY_NAME)
 
 ##trying to download the data
 
