@@ -22,7 +22,18 @@ PH_O_FAM <- combine |>
   summarise(n_families = n_distinct(FAMILY), Dissolved_Oxygen = first(DISSOLVED_OXYGEN), pH =first(PH), SITE_CODE = first(SITE_CODE.x), SAMPLING_EVENT_DATE = first(SAMPLING_EVENT_DATE))
 
 
+##join data with site names
+unique(PH_O_FAM$SITE_CODE)
 
+sitebodies <- select(sites, 1:2)
+
+Sites2 <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
+
+##trying to download the data
+
+
+
+### stuff that made the presentation data 
 ## re-obtain data for specific regions, and get mean no ERCA, FWENVIRO, LPRCAM because no DO/pH in those sites. These are filtered by organization, not specific sites within. need to do that
 M_CRCA =PH_O_FAM |> 
   filter(grepl("CRCA", SITE_VISIT_ID)) |> 
@@ -150,5 +161,3 @@ ggplot(mean_sites, aes(x = m_fam, y = m_pH)) +
 
 ggplot(mean_sites, aes(m_pH, m_DO, colour = m_fam))+
   geom_point(size = 3)
-
-
