@@ -33,28 +33,39 @@ site_rm_L <- Sites2 |>
 
 ## attempting to run a regular pearsons correlation test
 ## going to graph the data to see how normal it is 
-ggplot(PH_O_FAM, aes(pH, Dissolved_Oxygen)) +
+ggplot(site_rm_L, aes(pH, Dissolved_Oxygen)) +
   geom_point() +
-  geom_smooth(data = PH_O_FAM, method = "lm")
+  geom_smooth(data = site_rm_L, method = "lm")
 
 #basic normal data correlation test
-cor.test(PH_O_FAM$Dissolved_Oxygen, PH_O_FAM$pH, use = "complete.obs")
+cor.test(site_rm_L$Dissolved_Oxygen, site_rm_L$pH, use = "complete.obs")
 
 ## testing number of outliers to see if I can run a different test
 library(rstatix)
 
 identify_outliers(
-  data = PH_O_FAM,
+  data = site_rm_L,
   variable = "pH")
 
 identify_outliers(
-  data = PH_O_FAM,
+  data = site_rm_L,
   variable = "Dissolved_Oxygen")
 ## these show each variable has approx 100 outliers from the inter quartile range method so I'm gonna look at correlation methods that account for outliers
 
 ##spearman method
-cor.test(PH_O_FAM$Dissolved_Oxygen, PH_O_FAM$pH, method = "spearman")
+cor.test(site_rm_L$Dissolved_Oxygen, site_rm_L$pH, method = "spearman")
 ## this doesn't work because we have duplicate data/ties which we can't get rid of unless every stream has a different pH and dissolved o2 value
 
 ##kendalls tau 
-cor.test(PH_O_FAM$Dissolved_Oxygen, PH_O_FAM$pH, method = "kendall", use = "complete.obs")
+cor.test(site_rm_L$Dissolved_Oxygen, site_rm_L$pH, method = "kendall", use = "complete.obs")
+
+## graph testing 
+ggplot(site_rm_L, aes(pH, n_families)) +
+  geom_point() +
+  geom_smooth(data = site_rm_L, method = "lm")
+
+ggplot(site_rm_L, aes(Dissolved_Oxygen, pH)) +
+  geom_point() +
+  geom_smooth(data = site_rm_L, method = "lm")
+
+
