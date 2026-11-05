@@ -19,4 +19,36 @@ View(Benthic)
 View(sites)
 View(sampling)
 
-#
+combine <- merge(sampling, Benthic, by= "SITE_VISIT_ID")
+
+PH_O_FAM <- combine |> 
+  group_by(SITE_VISIT_ID) |> 
+  summarise(n_families = n_distinct(FAMILY), Dissolved_Oxygen = first(DISSOLVED_OXYGEN), pH =first(PH), SITE_CODE = first(SITE_CODE.x), SAMPLING_EVENT_DATE = first(SAMPLING_EVENT_DATE))
+
+unique(PH_O_FAM$SITE_CODE)
+sitebodies <- select(sites, 1:2)
+Sites2 <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
+
+site_rm_L <- Sites2 |> 
+  filter(!grepl("lake", WATERBODY_NAME)) |> 
+  filter(!grepl("Lake", WATERBODY_NAME)) 
+
+View(site_rm_L)
+
+#statistical modeling
+
+library("lme4")
+library("lmerTest")
+
+# Fit the Linear Mixed Model
+# looking at the joint effects of pH and Dissolved Oxygen on family richness
+# using SITE_CODE as a random effect to control for repeated site visits
+invert_model <- lmer(n_families ~ pH * Dissolved_Oxygen + (1 | SITE_CODE), 
+                     data = site_rm_L)
+
+# View the statistical summary
+summary(invert_model)
+
+# Diagnostic check for model assumptions
+plot(invert_model)
+qqnorm(residuals(invert_model)); qqline(residuals(invert_model))
