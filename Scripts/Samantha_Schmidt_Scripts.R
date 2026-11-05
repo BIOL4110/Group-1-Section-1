@@ -52,3 +52,64 @@ qqnorm(residuals(invert_model)); qqline(residuals(invert_model))
 
 # Check of model fit with performance
 check_model(invert_model)
+
+
+
+
+
+
+###working with latitudes
+View(sites)
+
+##### 
+# Filter sites by latitude and retain coordinates
+sitebodies <- sites |> 
+  filter(SITE_LATITUDE >= 46.0,
+         SITE_LATITUDE <= 48.0) |> 
+  select(SITE_CODE, WATERBODY_NAME, SITE_LATITUDE, SITE_LONGITUDE)
+
+# Join only sites within the latitude range
+Sites2 <- inner_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
+
+# Exclude lakes
+site_rm_LL <- Sites2 |> 
+  filter(!grepl("lake", WATERBODY_NAME, ignore.case = TRUE))
+
+# View final dataset
+View(site_rm_LL)
+
+Linvert_model <- lmer(
+  n_families ~ pH * Dissolved_Oxygen + (1 | SITE_CODE),
+  data = site_rm_LL
+)
+
+summary(Linvert_model)
+
+###now the same for low latitudes (42.5–44.5)
+
+View(sites)
+
+# Filter sites by latitude and retain coordinates
+sitebodies_low <- sites |> 
+  filter(SITE_LATITUDE >= 42.5,
+         SITE_LATITUDE <= 44.5) |> 
+  select(SITE_CODE, WATERBODY_NAME, SITE_LATITUDE, SITE_LONGITUDE)
+
+# Join only sites within the latitude range
+Sites2_low <- inner_join(PH_O_FAM, sitebodies_low, by = "SITE_CODE")
+
+# Exclude lakes
+site_rm_low <- Sites2_low |> 
+  filter(!grepl("lake", WATERBODY_NAME, ignore.case = TRUE))
+
+# View final dataset
+View(site_rm_low)
+
+# Fit linear mixed-effects model
+Linvert_model_low <- lmer(
+  n_families ~ pH * Dissolved_Oxygen + (1 | SITE_CODE),
+  data = site_rm_low
+)
+
+# View statistical summary
+summary(Linvert_model_low)
