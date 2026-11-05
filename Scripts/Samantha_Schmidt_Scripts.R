@@ -15,10 +15,6 @@ sites = data.frame(select(sites, c("SITE_CODE", "WATERBODY_NAME", "SITE_LATITUDE
 sampling = read.csv("Data/Raw/OBBN_Sampling_Event.csv", fileEncoding="Latin1")
 sampling = data.frame(select(sampling, c("SITE_CODE", "SITE_VISIT_ID", "SAMPLING_EVENT_DATE", "GEAR_TYPE", "COLLECTION_METHOD", "WATER_TEMP", "DISSOLVED_OXYGEN", "PH")))
 
-View(Benthic)
-View(sites)
-View(sampling)
-
 combine <- merge(sampling, Benthic, by= "SITE_VISIT_ID")
 
 PH_O_FAM <- combine |> 
@@ -39,6 +35,7 @@ View(site_rm_L)
 
 library("lme4")
 library("lmerTest")
+library(performance)
 
 # Fit the Linear Mixed Model
 # looking at the joint effects of pH and Dissolved Oxygen on family richness
@@ -52,3 +49,6 @@ summary(invert_model)
 # Diagnostic check for model assumptions
 plot(invert_model)
 qqnorm(residuals(invert_model)); qqline(residuals(invert_model))
+
+# Check of model fit with performance
+check_model(invert_model)
