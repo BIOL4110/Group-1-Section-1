@@ -36,8 +36,20 @@ unique(PH_O_FAM$SITE_CODE)
 sitebodies <- select(sites, 1:3)
 Sites_temp <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
 
+## table with DO below 6.5 mg/L
+below = Sites_temp |> 
+  filter(Dissolved_Oxygen < 6.5) |> 
+  mutate(Deviation = 6.5 - Dissolved_Oxygen)
 
 
+## doing plots 
+ggplot(below, aes(x = Dissolved_Oxygen, y = n_families, col = temp)) +
+  geom_point()
+
+
+##old correlation stuff in the line
+#================================================================================
+##old correlation stuff
 ## attempting to run a regular pearsons correlation test
 ## going to graph the data to see how normal it is 
 ggplot(site_rm_L, aes(pH, Dissolved_Oxygen)) +
@@ -70,4 +82,3 @@ cor.test(site_rm_L$Dissolved_Oxygen, site_rm_L$pH, method = "kendall", use = "co
 ## pH vs families with site as a random effect
 lmer_pH <- lmer(pH ~ n_families + (1|SITE_CODE), data = site_rm_L)
 summary(mixed.lmer)
-
