@@ -1,6 +1,17 @@
 library(dbplyr)
 library(ggplot2)
 library(tidyverse)
+library(lme4)
+library(lmerTest)
+
+##ignore just having trouble installing the linear model package
+tools::package_dependencies("Matrix", which = "LinkingTo", reverse = TRUE)[[1L]]
+utils::install.packages("lme4", type = "source")
+oo <- options(repos = "https://cran.r-project.org/")
+utils::install.packages("Matrix")
+utils::install.packages("lme4")
+options(oo)
+
 
 ##organizzing and pulling out specific data
 Benthic = read.csv("Data/Raw/OBBN_Benthic.csv", fileEncoding = "Latin1")
@@ -13,23 +24,19 @@ sampling = read.csv("Data/Raw/OBBN_Sampling_Event.csv", fileEncoding="Latin1")
 sampling = data.frame(select(sampling, c("SITE_CODE", "SITE_VISIT_ID", "SAMPLING_EVENT_DATE", "GEAR_TYPE", "COLLECTION_METHOD", "WATER_TEMP", "DISSOLVED_OXYGEN", "PH")))
 
 combine <- merge(sampling, Benthic, by= "SITE_VISIT_ID")
-## havent figured out how to add site names and locations to this, no unique identifier
-
 
 #data frame with ph, dissolved oxygen and family counts
 PH_O_FAM <- combine |> 
   group_by(SITE_VISIT_ID) |> 
-  summarise(n_families = n_distinct(FAMILY), Dissolved_Oxygen = first(DISSOLVED_OXYGEN), pH =first(PH), SITE_CODE = first(SITE_CODE.x), SAMPLING_EVENT_DATE = first(SAMPLING_EVENT_DATE))
+  summarise(n_families = n_distinct(FAMILY), Dissolved_Oxygen = first(DISSOLVED_OXYGEN), pH =first(PH), SITE_CODE = first(SITE_CODE.x), SAMPLING_EVENT_DATE = first(SAMPLING_EVENT_DATE), temp = first(WATER_TEMP))
 
 
 ##join data with site names
 unique(PH_O_FAM$SITE_CODE)
-sitebodies <- select(sites, 1:2)
-Sites2 <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
+sitebodies <- select(sites, 1:3)
+Sites_temp <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
 
-site_rm_L <- Sites2 |> 
-  filter(!grepl("lake", WATERBODY_NAME)) |> 
-  filter(!grepl("Lake", WATERBODY_NAME)) 
+
 
 ## attempting to run a regular pearsons correlation test
 ## going to graph the data to see how normal it is 
@@ -59,13 +66,8 @@ cor.test(site_rm_L$Dissolved_Oxygen, site_rm_L$pH, method = "spearman")
 ##kendalls tau 
 cor.test(site_rm_L$Dissolved_Oxygen, site_rm_L$pH, method = "kendall", use = "complete.obs")
 
-## graph testing 
-ggplot(site_rm_L, aes(pH, n_families)) +
-  geom_point() +
-  geom_smooth(data = site_rm_L, method = "lm")
-
-ggplot(site_rm_L, aes(Dissolved_Oxygen, pH)) +
-  geom_point() +
-  geom_smooth(data = site_rm_L, method = "lm")
-
+## trying to run mixed effect models 
+## pH vs families with site as a random effect
+lmer_pH <- lmer(pH ~ n_families + (1|SITE_CODE), data = site_rm_L)
+summary(mixed.lmer)
 
