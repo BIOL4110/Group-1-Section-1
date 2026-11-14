@@ -33,33 +33,15 @@ Sites_temp <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
 View(Sites_temp)
 
 
+## variation in macroinvertebrate family richness, CIs ##
 
-#### modeling ####
-#Preventing row duplication when joining sites
-#OBBN_Sites_with_Sampling_Events often repeats SITE_CODE for every visit
-sitebodies <- sites |> 
-  select(SITE_CODE, WATERBODY_NAME, SITE_LATITUDE) |> 
-  distinct(SITE_CODE, .keep_all = TRUE)
+install.packages("performance")
+library(performance)
 
-Sites_temp <- left_join(PH_O_FAM, sitebodies, by = "SITE_CODE")
+r2_nakagawa(richness_model)
 
-#Cleaning missing values and compute non-directional fixed deviations
-model_data <- Sites_temp |>
-  filter(!is.na(pH), !is.na(Dissolved_Oxygen), !is.na(n_families)) |>
-  mutate(pH_dev = abs(pH - 7.25),DO_dev = abs(Dissolved_Oxygen - 7.0))
-
-#Checking how many observations and unique sites remain
-nrow(model_data)
-n_distinct(model_data$SITE_CODE)
-
-#Fit Mixed-Effects Poisson Model (accounts for repeated visits per SITE_CODE,family as whole number and cant be negative, repects 0 floor, prevents negativ predictions, folds the data into a single stressor scale)
-# Note: Use glmer() rather than lmer() because n_families is count data
-richness_model <- glmer(
-  n_families ~ pH_dev * DO_dev + (1 | SITE_CODE),
-  family = poisson(link = "log"),
-  data = model_data)
-
-summary(richness_model)
-
-
+# Extract 95% Wald confidence intervals
+confint(richness_model,
+  parm = "beta_",
+  method = "Wald")
 
