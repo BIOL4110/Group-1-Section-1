@@ -48,6 +48,13 @@ richness_model <- glmer(n_families ~ pH_dev * DO_dev + (1 | SITE_CODE), family =
 summary(richness_model)
 
 
+
+
+
+
+
+
+
 ## variation in macro-invertebrate family richness, CIs ##
 
 install.packages("performance")
@@ -69,6 +76,9 @@ shapiro.test(PH_O_FAM$n_families)
 model_lmer <- lmer(n_families ~ pH + Dissolved_Oxygen + temp + (1 | SITE_CODE), data = PH_O_FAM)
 qqnorm(resid(model_lmer)); qqline(resid(model_lmer), col = "red")
 shapiro.test(resid(model_lmer))
+
+## checking over dispersion
+check_overdispersion(richness_model)
 
 # Check dispersion ratio on richness_model
 pearson_resid <- residuals(richness_model, type = "pearson")
