@@ -155,7 +155,19 @@ anova(richness_additive, richness_model, test = "Chisq")
 check_model(richness_model)
 #Add to paper appendix
 
-#========Plotting Results==========
+#Check if pearson correlation coefficient is below 0.7
+cor.test(model_data$Dissolved_Oxygen, model_data$pH, use = "complete.obs")
+#data:  model_data$Dissolved_Oxygen and model_data$pH
+#t = 16.798, df = 2796, p-value < 2.2e-16
+#alternative hypothesis: true correlation is not equal to 0
+#95 percent confidence interval:
+#  0.2687321 0.3360585
+#sample estimates:
+#  cor 
+#0.302773 
+
+
+#========Plotting Results==========#
 
 #Interaction heatmap plot
 prediction_grid <- expand.grid(
@@ -186,13 +198,13 @@ ggplot(prediction_grid, aes(
   fill = predicted_richness
 )) +
   geom_tile() +
-  scale_fill_viridis_c(
+  scale_fill_virdis_c(option = "inferno",
     name = "Predicted\nfamily richness"
   ) +
   labs(
     title = "Combined Effects of pH and Dissolved Oxygen on Family Richness",
-    x = "Deviation from Baseline pH (7.25)",
-    y = "Deviation from Baseline DO (7.0)"
+    x = "Deviation from Ideal pH (7.25)",
+    y = "Deviation from Ideal DO (7.0)"
   ) +
   theme_minimal() +
   theme(
