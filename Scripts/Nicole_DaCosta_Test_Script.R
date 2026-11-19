@@ -11,13 +11,13 @@ library(plotly)
 library(see)
 
 #Loading and formatting data
-Benthic = read.csv("Group-1-Section-1/Data/Raw/OBBN_Benthic.csv", fileEncoding = "Latin1")
+Benthic = read.csv("Data/Raw/OBBN_Benthic.csv", fileEncoding = "Latin1")
 Benthic = data.frame(select(Benthic, c("SITE_CODE","SITE_VISIT_ID", "BACKTRACK", "TAXONOMY_COUNT", "FAMILY")))
 
-sites = read.csv("Group-1-Section-1/Data/Raw/OBBN_Sites_with_Sampling_Events.csv", fileEncoding = "Latin1")
+sites = read.csv("Data/Raw/OBBN_Sites_with_Sampling_Events.csv", fileEncoding = "Latin1")
 sites = data.frame(select(sites, c("SITE_CODE", "WATERBODY_NAME", "SITE_LATITUDE", "SITE_LONGITUDE")))
 
-sampling = read.csv("Group-1-Section-1/Data/Raw/OBBN_Sampling_Event.csv", fileEncoding="Latin1")
+sampling = read.csv("Data/Raw/OBBN_Sampling_Event.csv", fileEncoding="Latin1")
 sampling = data.frame(select(sampling, c("SITE_CODE", "SITE_VISIT_ID", "SAMPLING_EVENT_DATE", "GEAR_TYPE", "COLLECTION_METHOD", "WATER_TEMP", "DISSOLVED_OXYGEN", "PH")))
 
 combine <- merge(sampling, Benthic, by= "SITE_VISIT_ID")
@@ -153,6 +153,7 @@ anova(richness_additive, richness_model, test = "Chisq")
 
 #Checking for model fit
 check_model(richness_model)
+#Add to paper appendix
 
 #========Plotting Results==========
 
