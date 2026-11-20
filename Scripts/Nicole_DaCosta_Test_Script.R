@@ -47,7 +47,7 @@ nrow(model_data)
 #2798
 
 #Fit Mixed-Effects Poisson Model (accounts for repeated visits per SITE_CODE,family as whole number and cant be negative, repects 0 floor, prevents negativ predictions, folds the data into a single stressor scale)
-# Note: Use glmer() rather than lmer() because n_families is count data
+#Note: Use glmer() rather than lmer() because n_families is count data
 
 richness_model <- glmer(n_families ~ pH_dev * DO_dev + (1 | SITE_CODE), family = poisson(link = "log"), data = model_data)
 
@@ -102,7 +102,7 @@ r2_nakagawa(richness_model)
 #Marginal R2: 0.006
 
 
-# Extract 95% Wald confidence intervals
+#Extract 95% Wald confidence intervals
 confint(richness_model,
         parm = "beta_",
         method = "Wald")
