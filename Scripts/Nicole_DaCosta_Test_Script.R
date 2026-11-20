@@ -300,3 +300,115 @@ plot_ly(
       zaxis = list(title = "Predicted Family Richness")
     )
   )
+
+
+#========Plotting individual effects==========
+
+#Creating prediction data, using the mixed effects Poisson regression model
+#Predicts macro invertebrate family richness in response to deviations in pH and DO
+pH_predictions <- data.frame(
+  pH_dev = seq(0, quantile(model_data$pH_dev, 0.90), length.out = 100),
+  DO_dev = 0,
+  SITE_CODE = model_data$SITE_CODE[1]
+)
+
+DO_predictions <- data.frame(
+  DO_dev = seq(0, quantile(model_data$DO_dev, 0.90), length.out = 100),
+  pH_dev = 0,
+  SITE_CODE = model_data$SITE_CODE[1]
+)
+
+#Predict family richness
+pH_predictions$predicted <- predict(
+  richness_model, pH_predictions,
+  type = "response", re.form = NA
+)
+
+DO_predictions$predicted <- predict(
+  richness_model, DO_predictions,
+  type = "response", re.form = NA
+)
+
+shared_min <- floor(min(pH_predictions$predicted,
+                        DO_predictions$predicted))
+
+shared_max <- ceiling(max(pH_predictions$predicted,
+                          DO_predictions$predicted))
+
+#pH deviation graph
+
+ggplot(pH_predictions, aes(x = pH_dev, y = predicted)) +
+  geom_line(colour = "blue", linewidth = 1.3) +
+  labs(
+    title = "Effect of pH Deviation on Macroinvertebrate Family Richness",
+    subtitle = "Dissolved oxygen held at baseline (7.0)",
+    x = "Deviation from Ideal pH (7.25)",
+    y = "Predicted Family Richness"
+  ) +
+  coord_cartesian(ylim = c(shared_min, shared_max)) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+#Dissolved oxygen graph
+
+ggplot(DO_predictions, aes(x = DO_dev, y = predicted)) +
+  geom_line(colour = "darkgreen", linewidth = 1.3) +
+  labs(
+    title = "Effect of Dissolved Oxygen Deviation on Macroinvertebrate Family Richness",
+    subtitle = "pH held at baseline (7.25)",
+    x = "Deviation from Ideal Dissolved Oxygen (7.0)",
+    y = "Predicted Family Richness"
+  ) +
+  coord_cartesian(ylim = c(shared_min, shared_max)) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+#====Testing Hypotheses============
+#Create deviation scenarios
+interaction_check <- data.frame(
+  pH_dev = c(0, 1, 0, 1),
+  DO_dev = c(0, 0, 1, 1),
+  SITE_CODE = model_data$SITE_CODE[1]
+)
+
+#Predict family richness
+interaction_check$predicted <- predict(
+  richness_model,
+  newdata = interaction_check,
+  type = "response",
+  re.form = NA
+)
+
+interaction_check
+#Results
+#                     pH_dev DO_dev SITE_CODE predicted
+#1(Neither deviate)      0      0  02HM0299  14.39545
+#2(pH deviates)          1      0  02HM0299  13.93306
+#3(DO deviates)          0      1  02HM0299  13.90308
+#4(Both deviate)         1      1  02HM0299  13.88923
+
+#When neither deviate richness is highest
+#When both deviate richness is lowest
+
+
+#Expected response under the additive log-scale model
+expected_additive <- interaction_check$predicted[2] *
+  interaction_check$predicted[3] /
+  interaction_check$predicted[1]
+
+#Actual predicted response when both variables deviate
+actual_combined <- interaction_check$predicted[4]
+
+#Compare the two
+actual_combined
+#13.88923
+expected_additive
+#13.45651
+actual_combined - expected_additive
+#0.4327228
+#The actual combined prediction is higher than the expected combination
+#The combined effects of pH and DO deviation is weaker than would
+#be expected by adding the effects of both of their deviations together
+#The effects of one factor becomes less negative when the other factor also deviates
+#Therefore there is an antagonistic relationship
+
