@@ -70,7 +70,6 @@ confint(richness_model,
 ## checking raw distribution and diagnostics: 
 # Check raw response variable distribution
 hist(PH_O_FAM$n_families, main = "Distribution of Family Richness", xlab = "Number of Families")
-shapiro.test(PH_O_FAM$n_families)
 
 # Fit lmer and check residual normality
 model_lmer <- lmer(n_families ~ pH + Dissolved_Oxygen + temp + (1 | SITE_CODE), data = PH_O_FAM)
@@ -84,3 +83,8 @@ check_overdispersion(richness_model)
 pearson_resid <- residuals(richness_model, type = "pearson")
 dispersion_ratio <- sum(pearson_resid^2) / df.residual(richness_model)
 dispersion_ratio
+
+## confidence intervals for general mixed effects model ##
+confint(richness_model, level = 0.95)
+
+
