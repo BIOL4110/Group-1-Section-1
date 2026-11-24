@@ -198,7 +198,7 @@ ggplot(prediction_grid, aes(
   fill = predicted_richness
 )) +
   geom_tile() +
-  scale_fill_virdis_c(option = "inferno",
+  scale_fill_viridis_c(option = "inferno",
     name = "Predicted\nfamily richness"
   ) +
   labs(
@@ -210,97 +210,6 @@ ggplot(prediction_grid, aes(
   theme(
     plot.title = element_text(hjust = 0.5)
   )
-
-
-#Creating Scatterplot
-# Divide pH deviation into three groups
-model_data_plot <- model_data |> 
-  mutate(
-    pH_group = case_when(
-      pH_dev <= quantile(pH_dev, 0.33) ~ "Low pH deviation",
-      pH_dev <= quantile(pH_dev, 0.66) ~ "Medium pH deviation",
-      TRUE ~ "High pH deviation"
-    )
-  )
-
-prediction_grid <- expand.grid(
-  DO_dev = seq(0, quantile(model_data$DO_dev, 0.90), length.out = 100),
-  pH_dev = c(
-    median(model_data$pH_dev[model_data_plot$pH_group == "Low pH deviation"]),
-    median(model_data$pH_dev[model_data_plot$pH_group == "Medium pH deviation"]),
-    median(model_data$pH_dev[model_data_plot$pH_group == "High pH deviation"])
-  )
-)
-prediction_grid$pH_group <- factor(
-  rep(c("Low pH deviation", "Medium pH deviation",
-        "High pH deviation"), each = 100),
-  levels = c("Low pH deviation", "Medium pH deviation",
-             "High pH deviation")
-)
-prediction_grid$predicted_richness <- predict(
-  richness_model,
-  newdata = transform(prediction_grid,
-                      SITE_CODE = model_data$SITE_CODE[1]),
-  type = "response",
-  re.form = NA
-)
-ggplot() +
-  geom_point(
-    data = model_data_plot,
-    aes(x = DO_dev, y = n_families),
-    alpha = 0.15,
-    colour = "grey40"
-  ) +
-  geom_line(
-    data = prediction_grid,
-    aes(x = DO_dev, y = predicted_richness),
-    colour = "blue",
-    linewidth = 1.2
-  ) +
-  facet_wrap(~ pH_group) +
-  labs(
-    title = "Effect of Dissolved Oxygen Deviation on Family Richness",
-    subtitle = "Relationships shown at low, medium and high pH deviations",
-    x = "Deviation from Baseline Dissolved Oxygen (7.0)",
-    y = "Macroinvertebrate Family Richness"
-  ) +
-  theme_minimal()
-
-#Creating 3D Plot
-prediction_grid <- expand.grid(
-  pH_dev = seq(0, quantile(model_data$pH_dev, 0.90), length.out = 50),
-  DO_dev = seq(0, quantile(model_data$DO_dev, 0.90), length.out = 50)
-)
-prediction_grid$predicted_richness <- predict(
-  richness_model,
-  newdata = transform(
-    prediction_grid,
-    SITE_CODE = model_data$SITE_CODE[1]
-  ),
-  type = "response",
-  re.form = NA
-)
-z_matrix <- matrix(
-  prediction_grid$predicted_richness,
-  nrow = 50,
-  ncol = 50
-)
-plot_ly(
-  x = sort(unique(prediction_grid$pH_dev)),
-  y = sort(unique(prediction_grid$DO_dev)),
-  z = z_matrix,
-  type = "surface",
-  colorscale = "Viridis"
-) |> 
-  layout(
-    title = "Combined Effects of pH and Dissolved Oxygen on Family Richness",
-    scene = list(
-      xaxis = list(title = "pH Deviation"),
-      yaxis = list(title = "DO Deviation"),
-      zaxis = list(title = "Predicted Family Richness")
-    )
-  )
-
 
 #========Plotting individual effects==========
 
