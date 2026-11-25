@@ -88,3 +88,61 @@ dispersion_ratio
 confint(richness_model, level = 0.95)
 
 
+
+
+
+
+
+### final plot ####
+#Extract fixed-effect slopes directly from your model
+b <- fixef(richness_model)
+
+#Small data frame for the 4 scenarios (+1 unit deviation)
+plot_df <- data.frame(
+  Scenario = factor(c(
+    "+1 unit pH_dev\nonly",
+    "+1 unit DO_dev\nonly",
+    "Expected Additive\n(No Interaction)",
+    "Actual Combined\n(With Interaction)"
+  ), levels = c(
+    "+1 unit pH_dev\nonly",
+    "+1 unit DO_dev\nonly",
+    "Expected Additive\n(No Interaction)",
+    "Actual Combined\n(With Interaction)"
+  )),
+  Log_Change = c(
+    b["pH_dev"],                                # -0.0326
+    b["DO_dev"],                                # -0.0348
+    b["pH_dev"] + b["DO_dev"],                  # -0.0675 (additive sum)
+    b["pH_dev"] + b["DO_dev"] + b["pH_dev:DO_dev"] # -0.0358 (actual model)
+  )
+)
+
+#Plot the bar graph
+ggplot(plot_df, aes(x = Scenario, y = Log_Change, fill = Scenario)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_text(aes(label = round(Log_Change, 4)), vjust = 1.5, color = "white", fontface = "bold") +
+  scale_fill_manual(values = c("#4E79A7", "#59A14F", "#E15759", "#F28E2B")) +
+  labs(
+    title = "Log-Scale Change in n_families (+1 Unit Deviation)",
+    subtitle = "Positive interaction (+0.0317) buffers the combined drop vs. an additive expectation",
+    x = NULL,
+    y = "Change in log(n_families)"
+  ) +
+  theme_minimal(base_size = 12)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
