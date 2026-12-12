@@ -34,7 +34,7 @@ plotly
 
 see
 
-Here is the link to the final report on Github (put this in)
+Here is the link to the [final report](https://github.com/BIOL4110/Group-1-Section-1/blob/main/Group_1_Section_1_Final_Report.pdf) on Github
 
 
 
