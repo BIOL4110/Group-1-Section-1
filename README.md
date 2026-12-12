@@ -17,13 +17,21 @@ Both scrips contain the lines of code at the start to properly filter and set up
 The packages needed to run everything are listed below:
 
 dbplyr
+
 ggplot2
+
 tidyverse
+
 lme4
+
 lmerTest
+
 performance
+
 dplyr
+
 plotly
+
 see
 
 Here is the link to the final report on Github (put this in)
